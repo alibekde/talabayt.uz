@@ -9,7 +9,6 @@ const config = require('../config');
 
 // Helper to check if a Telegram user ID is an admin
 function isAdmin(userId) {
-  if (!config.adminIds || config.adminIds.length === 0) return true; // if not set, allow admin mode during dev
   return config.adminIds.includes(String(userId));
 }
 

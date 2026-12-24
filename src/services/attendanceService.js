@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const prisma = require('../config/database');
 const logger = require('../utils/logger');
 
@@ -47,7 +48,7 @@ class AttendanceService {
     }
 
     // 6 xonali tasodifiy bir martalik kod generatsiya qilish
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(crypto.randomInt(100000, 1000000));
     const startedAt = new Date();
     const expiresAt = new Date(startedAt.getTime() + 30 * 1000); // 30 soniya
 

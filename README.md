@@ -232,7 +232,7 @@ model AttendanceRecord {
 
 ## 7. ADMIN PANEL OQIMI (FLOW)
 
-- **/login:** Login (`admin`) va Parol (`admin123`) orqali xavfsiz JWT autentifikatsiyasi.
+- **/login:** `.env` dagi `ADMIN_USERNAME` va `ADMIN_PASSWORD` orqali xavfsiz JWT autentifikatsiyasi.
 - **/dashboard:** Jami talabalar, Yotoqxonadagilar, Tashqaridagilar, Band xonalar soni va har bir xonaning bandlik holati (`101: 3/3`, `102: 2/3`, `103: 1/3`).
 - **/attendance:**
   - `[➕ Yangi davomat ochish]` $\rightarrow$ 6 xonali kod va 30 soniyalik progress bar.
@@ -332,13 +332,13 @@ NODE_ENV=development
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/yotoqxona_db?schema=public"
 
 # AUTH
-JWT_SECRET="super-secret-jwt-key-change-in-production-yotoqxona-2026"
+JWT_SECRET=""  # openssl rand -hex 32
 ADMIN_USERNAME="admin"
-ADMIN_PASSWORD="admin123"
+ADMIN_PASSWORD=""  # kamida 10 belgi
 
 # TELEGRAM BOT
-BOT_TOKEN="8915266738:AAFWHSOnYwmFHwsjCaMs689bMSMN7k-4GkM"
-ADMIN_IDS="6556683612"
+BOT_TOKEN="BOTFATHER_BERGAN_TOKEN"
+ADMIN_IDS="SIZNING_TELEGRAM_ID"
 WEBHOOK_URL=""
 WEBAPP_URL="https://talabayt-uz.vercel.app"
 

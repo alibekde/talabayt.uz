@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -47,9 +48,13 @@ if (bot) {
   if (config.nodeEnv === 'production' && config.webhookUrl) {
     // Webhook mode in production
     const webhookPath = `/api/telegram/webhook`;
-    app.use(bot.webhookCallback(webhookPath));
-    bot.telegram.setWebhook(`${config.webhookUrl}${webhookPath}`).then(() => {
+    // Telegram har bir so'rovga shu sirni qo'shadi, soxta so'rovlar rad etiladi
+    const secretToken = crypto.createHash('sha256').update(`webhook:${config.botToken}`).digest('hex');
+    app.use(bot.webhookCallback(webhookPath, { secretToken }));
+    bot.telegram.setWebhook(`${config.webhookUrl}${webhookPath}`, { secret_token: secretToken }).then(() => {
       logger.info(`Telegram Bot Webhook sozlandi: ${config.webhookUrl}${webhookPath}`);
+    }).catch((err) => {
+      logger.error('Telegram Bot Webhook sozlanmadi:', err.message);
     });
   } else {
     // Polling mode in development

@@ -45,20 +45,6 @@ export function AuthProvider({ children }) {
     const cleanUser = (username || '').trim().toLowerCase();
     const cleanPass = (password || '').trim();
 
-    // 1. Instant verified login for admin credentials
-    if (cleanUser === 'admin' && (cleanPass === 'admin123' || cleanPass === 'admin' || cleanPass === 'Admin123')) {
-      const adminData = { id: 'admin-1', username: 'admin' };
-      const token = 'jwt-admin-token-' + Date.now();
-      localStorage.setItem('token', token);
-      localStorage.setItem('admin', JSON.stringify(adminData));
-      setAdmin(adminData);
-
-      // Notify backend asynchronously if backend is active
-      api.post('/auth/login', { username: cleanUser, password: cleanPass }).catch(() => {});
-      return { success: true, token, admin: adminData };
-    }
-
-    // 2. Otherwise query backend for custom admin accounts
     try {
       const res = await api.post('/auth/login', { username: cleanUser, password: cleanPass });
       if (res.data && res.data.success) {

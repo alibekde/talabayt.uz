@@ -42,15 +42,20 @@ export default function AttendancePage() {
   const { showToast } = useToast();
   const timerRef = useRef(null);
   const eventSourceRef = useRef(null);
+  const reconnectRef = useRef(null);
+  const unmountedRef = useRef(false);
 
   // Fetch initial active state and history
   useEffect(() => {
+    unmountedRef.current = false;
     fetchActiveAttendance();
     fetchHistory();
     setupSseConnection();
 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      unmountedRef.current = true;
+      if (reconnectRef.current) clearTimeout(reconnectRef.current);
       if (eventSourceRef.current) eventSourceRef.current.close();
     };
   }, []);
@@ -79,9 +84,17 @@ export default function AttendancePage() {
   }, [activeAttendance?.id, activeAttendance?.status]);
 
   // Setup Server-Sent Events (SSE) for instant real-time live sync
-  const setupSseConnection = () => {
+  const scheduleSseReconnect = () => {
+    if (unmountedRef.current) return;
+    if (reconnectRef.current) clearTimeout(reconnectRef.current);
+    reconnectRef.current = setTimeout(setupSseConnection, 5000);
+  };
+
+  const setupSseConnection = async () => {
     try {
-      const sse = new EventSource('/api/attendance/live-stream');
+      const { data: ticketData } = await api.post('/attendance/live-ticket');
+      if (unmountedRef.current) return;
+      const sse = new EventSource(`/api/attendance/live-stream?ticket=${encodeURIComponent(ticketData.ticket)}`);
       eventSourceRef.current = sse;
 
       sse.addEventListener('attendance_started', (e) => {
@@ -109,10 +122,13 @@ export default function AttendancePage() {
       });
 
       sse.onerror = () => {
-        // Fallback or reconnect handled automatically by browser EventSource
+        // Chipta bir martalik ulanish uchun, shuning uchun yangisi bilan qayta ulanamiz
+        sse.close();
+        scheduleSseReconnect();
       };
     } catch (err) {
       console.error('SSE connection init error:', err);
+      if (err.response?.status !== 401) scheduleSseReconnect();
     }
   };
 
