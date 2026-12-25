@@ -330,6 +330,8 @@ NODE_ENV=development
 
 # DATABASE
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/yotoqxona_db?schema=public"
+# docker-compose bilan ishga tushirilganda baza paroli
+POSTGRES_PASSWORD=""  # openssl rand -hex 24
 
 # AUTH
 JWT_SECRET=""  # openssl rand -hex 32
