@@ -35,12 +35,13 @@ Quyidagi qiymatlarni tekshiring:
 ```env
 PORT=5000
 NODE_ENV=production
-DATABASE_URL="postgresql://postgres:mysecretpassword123@postgres:5432/yotoqxona_db?schema=public"
-JWT_SECRET="juda_maxfiy_jwt_kalit_2026"
+POSTGRES_PASSWORD=""  # openssl rand -hex 24
+DATABASE_URL="postgresql://postgres:POSTGRES_PAROLI@postgres:5432/yotoqxona_db?schema=public"
+JWT_SECRET=""  # openssl rand -hex 32
 ADMIN_USERNAME="admin"
-ADMIN_PASSWORD="admin123"
-BOT_TOKEN="8915266738:AAFWHSOnYwmFHwsjCaMs689bMSMN7k-4GkM"
-ADMIN_IDS="6556683612"
+ADMIN_PASSWORD=""  # kamida 10 belgi
+BOT_TOKEN="BOTFATHER_BERGAN_TOKEN"
+ADMIN_IDS="SIZNING_TELEGRAM_ID"
 ```
 
 ### 5-qadam. Docker orqali bitta buyruq bilan ishga tushirish

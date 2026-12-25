@@ -2,9 +2,11 @@ const express = require('express');
 const router = express.Router();
 const attendanceController = require('../controllers/attendanceController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { liveStreamAuth } = authMiddleware;
 
 // Real-time live SSE stream (accessible for authorized admin web panels)
-router.get('/live-stream', attendanceController.liveStream);
+router.post('/live-ticket', authMiddleware, attendanceController.createLiveTicket);
+router.get('/live-stream', liveStreamAuth, attendanceController.liveStream);
 
 // Active attendance state
 router.get('/active', authMiddleware, attendanceController.getActiveAttendance);
@@ -26,8 +28,8 @@ router.get('/:id', authMiddleware, attendanceController.getAttendanceById);
 router.get('/:id/present', authMiddleware, attendanceController.getAttendancePresent);
 router.get('/:id/absent', authMiddleware, attendanceController.getAttendanceAbsent);
 
-// Mark attendance (open/authenticated)
-router.post('/mark', attendanceController.markAttendance);
-router.post('/:id/check', attendanceController.markAttendance);
+// Mark attendance (faqat admin; talabalar davomatdan Telegram bot orqali o'tadi)
+router.post('/mark', authMiddleware, attendanceController.markAttendance);
+router.post('/:id/check', authMiddleware, attendanceController.markAttendance);
 
 module.exports = router;

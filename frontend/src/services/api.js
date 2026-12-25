@@ -69,36 +69,6 @@ function handleMockFallback(config) {
   const students = getLocalStudents();
   const logs = getLocalLogs();
 
-  // Auth: Login
-  if (url === 'auth/login' && method === 'post') {
-    const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data || {};
-    const u = (body.username || '').trim().toLowerCase();
-    const p = (body.password || '').trim();
-
-    if (u === 'admin' && (p === 'admin123' || p === 'admin' || p === 'Admin123')) {
-      return {
-        data: {
-          success: true,
-          message: 'Tizimga muvaffaqiyatli kirildi.',
-          token: 'jwt-fallback-admin-token-' + Date.now(),
-          admin: { id: 'admin-1', username: 'admin' },
-        },
-        status: 200,
-      };
-    }
-    return Promise.reject({
-      response: { status: 401, data: { success: false, message: 'Login yoki parol noto\'g\'ri.' } },
-    });
-  }
-
-  // Auth: Me
-  if (url === 'auth/me' && method === 'get') {
-    return {
-      data: { success: true, admin: { id: 'admin-1', username: 'admin', createdAt: new Date().toISOString() } },
-      status: 200,
-    };
-  }
-
   // Stats
   if (url === 'students/stats' && method === 'get') {
     const totalStudents = students.length;
@@ -574,6 +544,11 @@ api.interceptors.response.use(
           window.location.href = '/login';
         }
       }
+      return Promise.reject(error);
+    }
+
+    // Tizimga kirishni faqat server tasdiqlaydi, offline rejim bunga aralashmaydi
+    if (config.url && config.url.includes('auth/')) {
       return Promise.reject(error);
     }
 

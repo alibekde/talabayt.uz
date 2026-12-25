@@ -1,10 +1,27 @@
 require('dotenv').config();
 
+const jwtSecret = process.env.JWT_SECRET || '';
+const adminPassword = (process.env.ADMIN_PASSWORD || '').trim();
+
+// Namunadagi yoki juda qisqa qiymatlar bilan tizimga kirish yopiq turadi
+const isAuthConfigured =
+  jwtSecret.length >= 32 && !/change-in-production/i.test(jwtSecret) && adminPassword.length >= 10;
+
+if (!isAuthConfigured) {
+  console.warn(
+    '[Config] Admin panelga kirish yopiq: JWT_SECRET (kamida 32 belgi) va ADMIN_PASSWORD (kamida 10 belgi) ni .env da belgilang.'
+  );
+}
+
 module.exports = {
   port: parseInt(process.env.PORT, 10) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  jwtSecret: process.env.JWT_SECRET || 'default-secret-key-change-it',
+  jwtSecret,
   jwtExpiresIn: '7d',
+  adminUsername: (process.env.ADMIN_USERNAME || 'admin').trim(),
+  adminPassword,
+  envAdminId: 'env-admin',
+  isAuthConfigured,
   
   // Telegram
   botToken: process.env.BOT_TOKEN || '',

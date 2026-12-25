@@ -1,5 +1,6 @@
 const attendanceService = require('../services/attendanceService');
 const logger = require('../utils/logger');
+const { createLiveStreamTicket } = require('../middleware/authMiddleware');
 
 class AttendanceController {
   /**
@@ -141,6 +142,14 @@ class AttendanceController {
     } catch (error) {
       next(error);
     }
+  }
+
+  /**
+   * POST /api/attendance/live-ticket
+   * Jonli oqimga ulanish uchun qisqa muddatli chipta (Faqat Admin)
+   */
+  async createLiveTicket(req, res) {
+    res.status(200).json({ success: true, ticket: createLiveStreamTicket() });
   }
 
   /**
